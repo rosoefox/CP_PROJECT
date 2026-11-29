@@ -16,6 +16,7 @@ function AnimalDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [recordError, setRecordError] = useState('');
 
   useEffect(() => {
     Promise.all([animalRepository.get(animalId), recordRepository.listByAnimal(animalId)])
@@ -61,6 +62,17 @@ function AnimalDetailPage() {
     setRecords((prev) => [record, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
   };
 
+  const handleDeleteRecord = async (record) => {
+    if (!window.confirm(`${record.date} 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없습니다.`)) return;
+    try {
+      setRecordError('');
+      await livestockService.deleteHealthRecord(animal, record);
+      setRecords((prev) => prev.filter((item) => item.id !== record.id));
+    } catch (e) {
+      setRecordError(e.message);
+    }
+  };
+
   return (
     <section>
       <Link to="/animals" className="back-link">← 개체 목록</Link>
@@ -103,6 +115,7 @@ function AnimalDetailPage() {
       )}
 
       <h3>건강 기록</h3>
+      {recordError && <p className="alert alert-danger">{recordError}</p>}
       {records.length === 0 ? (
         <div className="empty">아직 기록이 없습니다.</div>
       ) : (
@@ -116,6 +129,7 @@ function AnimalDetailPage() {
                 <th>체중</th>
                 <th>판정</th>
                 <th>메모</th>
+                {state.canAddRecord() && <th aria-label="관리" />}
               </tr>
             </thead>
             <tbody>
@@ -139,6 +153,13 @@ function AnimalDetailPage() {
                       )}
                     </td>
                     <td className="muted">{record.note || ''}</td>
+                    {state.canAddRecord() && (
+                      <td>
+                        <button className="btn btn-small btn-danger" onClick={() => handleDeleteRecord(record)}>
+                          삭제
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

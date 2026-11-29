@@ -50,5 +50,15 @@ export function createLivestockService({ animalRepository, recordRepository, eve
       }
       return { record, alerts };
     },
+
+    /** 건강 기록을 삭제합니다. 출하·폐사 개체의 기록은 확정된 이력이므로 삭제할 수 없습니다. */
+    async deleteHealthRecord(animal, record) {
+      const state = getAnimalState(animal.status);
+      if (!state.canAddRecord()) {
+        throw new Error(`${state.label} 처리된 개체의 기록은 삭제할 수 없습니다.`);
+      }
+      await recordRepository.remove(animal.id, record.date);
+      events.publish(EVENTS.RECORD_DELETED, { animal, record });
+    },
   };
 }

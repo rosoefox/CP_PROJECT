@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { currentUidOrEmpty, requireUid } from './currentUser';
 import { withCache } from './withCache';
@@ -46,6 +46,11 @@ const firestoreRecordRepository = {
       });
       return toHealthRecord(await getDoc(ref));
     });
+  },
+
+  /** 잘못 입력한 기록을 삭제합니다. (출하·폐사 개체의 기록은 Security Rules가 거절) */
+  remove(animalId, date) {
+    return runDataTask(() => deleteDoc(doc(recordsRef, healthRecordId(animalId, date))));
   },
 };
 
