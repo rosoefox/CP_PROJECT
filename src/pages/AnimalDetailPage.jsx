@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import HealthRecordForm from '../components/HealthRecordForm';
 import StatusBadge from '../components/StatusBadge';
 import { animalRepository } from '../repositories/animalRepository';
@@ -11,6 +11,7 @@ import { detectAnomalies } from '../domain/anomaly';
 
 function AnimalDetailPage() {
   const { animalId } = useParams();
+  const navigate = useNavigate();
   const [animal, setAnimal] = useState(null);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -62,6 +63,18 @@ function AnimalDetailPage() {
     setRecords((prev) => [record, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
   };
 
+  const handleDeleteAnimal = async () => {
+    const message = `${animal.tagNumber} 개체와 건강 기록 ${records.length}건을 모두 삭제할까요?\n삭제한 데이터는 되돌릴 수 없습니다. (출하·폐사 이력을 남기려면 상태 변경을 사용하세요.)`;
+    if (!window.confirm(message)) return;
+    try {
+      setStatusError('');
+      await livestockService.deleteAnimal(animal);
+      navigate('/animals', { replace: true });
+    } catch (e) {
+      setStatusError(e.message);
+    }
+  };
+
   const handleDeleteRecord = async (record) => {
     if (!window.confirm(`${record.date} 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없습니다.`)) return;
     try {
@@ -100,6 +113,9 @@ function AnimalDetailPage() {
               ))}
             </select>
           )}
+          <button className="btn btn-small btn-danger" onClick={handleDeleteAnimal}>
+            개체 삭제
+          </button>
         </div>
       </div>
       {statusError && <p className="alert alert-danger">{statusError}</p>}

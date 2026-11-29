@@ -8,10 +8,12 @@ function fakeRepositories() {
     animalRepository: {
       create: vi.fn(async (data) => ({ ...data, id: 'a1', status: 'active' })),
       update: vi.fn(async (id, changes) => ({ id, species: 'cattle', ...changes })),
+      remove: vi.fn(async () => {}),
     },
     recordRepository: {
       create: vi.fn(async (animalId, data) => ({ ...data, id: `${animalId}_${data.date}`, animalId })),
       remove: vi.fn(async () => {}),
+      clearCache: vi.fn(),
     },
   };
 }
@@ -92,5 +94,26 @@ describe('livestockService', () => {
     const animal = { id: 'a1', species: 'cattle', status: 'shipped' };
     await expect(service.deleteHealthRecord(animal, { date: '2026-11-20' })).rejects.toThrow('출하 처리된 개체');
     expect(repos.recordRepository.remove).not.toHaveBeenCalled();
+  });
+
+  it('개체 삭제: 삭제 후 기록 캐시를 비우고 ANIMAL_DELETED 발행', async () => {
+    const deleted = vi.fn();
+    events.subscribe(EVENTS.ANIMAL_DELETED, deleted);
+
+    const animal = { id: 'a1', tagNumber: 'KR-001', status: 'dead' };
+    await service.deleteAnimal(animal);
+
+    expect(repos.animalRepository.remove).toHaveBeenCalledWith('a1');
+    expect(repos.recordRepository.clearCache).toHaveBeenCalled();
+    expect(deleted).toHaveBeenCalledWith({ animal });
+  });
+
+  it('개체 삭제: 저장소가 실패하면 이벤트를 발행하지 않음', async () => {
+    const deleted = vi.fn();
+    events.subscribe(EVENTS.ANIMAL_DELETED, deleted);
+    repos.animalRepository.remove.mockRejectedValueOnce(new Error('권한이 없습니다.'));
+
+    await expect(service.deleteAnimal({ id: 'a1' })).rejects.toThrow('권한이 없습니다.');
+    expect(deleted).not.toHaveBeenCalled();
   });
 });

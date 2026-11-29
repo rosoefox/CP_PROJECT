@@ -45,6 +45,9 @@ function NotificationCenter() {
       domainEvents.subscribe(EVENTS.ANIMAL_CREATED, ({ animal }) =>
         push({ level: 'ok', title: `${animal.tagNumber} 개체를 등록했습니다.` }),
       ),
+      domainEvents.subscribe(EVENTS.ANIMAL_DELETED, ({ animal }) =>
+        push({ level: 'ok', title: `${animal.tagNumber} 개체와 기록을 삭제했습니다.` }),
+      ),
     ];
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, [push]);

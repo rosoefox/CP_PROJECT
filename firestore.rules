@@ -73,8 +73,8 @@ service cloud.firestore {
         && validTransition(resource.data.status, request.resource.data.status)
         && validAnimal(request.resource.data);
 
-      // 삭제 금지: 출하·폐사 이력을 보존하기 위해 상태 변경으로 대신합니다.
-      allow delete: if false;
+      // 삭제: 본인 개체만 (잘못 등록한 개체 정리용. 출하·폐사 기록은 상태 변경으로 남기는 것을 권장)
+      allow delete: if isOwner(resource.data.ownerId);
     }
 
     // ── 건강 기록 ──────────────────────────────
