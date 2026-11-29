@@ -48,7 +48,7 @@
 
 ### 3. Repository
 - **문제:** 화면이 Firestore 쿼리를 직접 쓰면 저장 방식이 바뀔 때 모든 화면을 고쳐야 한다.
-- **적용:** `list/get/create/update` 인터페이스로 데이터 접근을 감쌌다. 모든 조회는 `ownerId == 로그인 UID`로 한정한다.
+- **적용:** `list/get/create/update/remove` 인터페이스로 데이터 접근을 감쌌다. 모든 조회는 `ownerId == 로그인 UID`로 한정한다.
 - **검증:** 실제로 localStorage 구현을 Firestore 구현으로 교체할 때 화면 코드를 바꾸지 않았다(커밋 `f3e9832`). 서비스 테스트는 가짜 저장소를 주입해 Firestore 없이 실행된다.
 
 ### 4. Adapter
@@ -77,10 +77,11 @@
 
 ### 9. Observer
 - **문제:** 기록 저장 후 이상 징후 알림, 저장 완료 안내, 상태 변경 안내가 필요하다. 저장 코드가 알림 UI를 직접 호출하면 반응을 추가할 때마다 저장 코드를 고쳐야 한다.
-- **적용:** `EventBus`(Subject)의 `subscribe/publish`. `livestockService`가 `RECORD_CREATED`, `ANOMALY_DETECTED`, `ANIMAL_STATUS_CHANGED`, `ANIMAL_CREATED`를 발행하고, `NotificationCenter`가 구독해 토스트를 띄운다.
+- **적용:** `EventBus`(Subject)의 `subscribe/publish`. `livestockService`가 `RECORD_CREATED`, `RECORD_DELETED`, `ANOMALY_DETECTED`, `ANIMAL_STATUS_CHANGED`, `ANIMAL_CREATED`, `ANIMAL_DELETED`를 발행하고, `NotificationCenter`가 구독해 토스트를 띄운다.
+- **확장 사례:** 삭제 기능을 추가할 때 이벤트 2개와 구독자만 추가했고, 기존 발행·구독 코드는 고치지 않았다.
 - **검증:** 서비스 테스트가 가짜 저장소와 새 이벤트 버스로 발행 여부를 확인한다.
 
 ### 10. Decorator
 - **문제:** 화면을 오갈 때마다 같은 데이터를 다시 읽어 응답이 느리고, 무료 요금제 읽기 한도를 소모한다.
-- **적용:** `withCache(repository, options)`가 저장소와 같은 메서드를 가진 객체로 감싼다. 조회 결과를 30초 캐시하고, 동시 요청을 합치고, 쓰기 후에는 캐시를 비운다. 캐시는 사용자 UID별로 분리한다. 화면·서비스 코드는 바뀌지 않는다.
+- **적용:** `withCache(repository, options)`가 저장소와 같은 메서드를 가진 객체로 감싼다. 조회 결과를 30초 캐시하고, 동시 요청을 합치고, 쓰기(등록·수정·삭제) 후에는 캐시를 비운다. 개체를 삭제하면 기록 저장소의 캐시도 서비스가 비운다. 캐시는 사용자 UID별로 분리한다. 화면·서비스 코드는 바뀌지 않는다.
 - **한계:** 다른 기기에서 바꾼 데이터는 최대 30초 늦게 보인다.

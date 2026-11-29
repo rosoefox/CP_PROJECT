@@ -21,7 +21,7 @@ service cloud.firestore {
       return status in ['shipped', 'dead'];
     }
 
-    // 개체 상태 전이 규칙 (src/domain/animalStatus.js와 동일)
+    // 개체 상태 전이 규칙 (src/domain/animalState.js의 allowedNext와 동일)
     function validTransition(from, to) {
       return from == to
         || (from == 'active' && to in ['treatment', 'shipped', 'dead'])
