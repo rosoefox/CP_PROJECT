@@ -28,6 +28,13 @@ export function createLivestockService({ animalRepository, recordRepository, eve
       return updated;
     },
 
+    /** 개체와 그 기록을 삭제합니다. 기록 캐시도 비워 대시보드에 지운 기록이 남지 않게 합니다. */
+    async deleteAnimal(animal) {
+      await animalRepository.remove(animal.id);
+      recordRepository.clearCache?.();
+      events.publish(EVENTS.ANIMAL_DELETED, { animal });
+    },
+
     /**
      * 건강 기록을 저장하고 이상 징후를 판정합니다.
      * @param {object} animal 대상 개체
@@ -49,6 +56,16 @@ export function createLivestockService({ animalRepository, recordRepository, eve
         events.publish(EVENTS.ANOMALY_DETECTED, { animal, record, alerts, level: highestLevel(alerts) });
       }
       return { record, alerts };
+    },
+
+    /** 건강 기록을 삭제합니다. 출하·폐사 개체의 기록은 확정된 이력이므로 삭제할 수 없습니다. */
+    async deleteHealthRecord(animal, record) {
+      const state = getAnimalState(animal.status);
+      if (!state.canAddRecord()) {
+        throw new Error(`${state.label} 처리된 개체의 기록은 삭제할 수 없습니다.`);
+      }
+      await recordRepository.remove(animal.id, record.date);
+      events.publish(EVENTS.RECORD_DELETED, { animal, record });
     },
   };
 }

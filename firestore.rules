@@ -21,7 +21,7 @@ service cloud.firestore {
       return status in ['shipped', 'dead'];
     }
 
-    // 개체 상태 전이 규칙 (src/domain/animalStatus.js와 동일)
+    // 개체 상태 전이 규칙 (src/domain/animalState.js의 allowedNext와 동일)
     function validTransition(from, to) {
       return from == to
         || (from == 'active' && to in ['treatment', 'shipped', 'dead'])
@@ -73,8 +73,8 @@ service cloud.firestore {
         && validTransition(resource.data.status, request.resource.data.status)
         && validAnimal(request.resource.data);
 
-      // 삭제 금지: 출하·폐사 이력을 보존하기 위해 상태 변경으로 대신합니다.
-      allow delete: if false;
+      // 삭제: 본인 개체만 (잘못 등록한 개체 정리용. 출하·폐사 기록은 상태 변경으로 남기는 것을 권장)
+      allow delete: if isOwner(resource.data.ownerId);
     }
 
     // ── 건강 기록 ──────────────────────────────
@@ -90,8 +90,14 @@ service cloud.firestore {
         && optionalNumber(request.resource.data, 'feedKg')
         && optionalNumber(request.resource.data, 'weightKg');
 
-      // 기록은 이력 데이터이므로 수정·삭제 금지
-      allow update, delete: if false;
+      // 수정 금지: 잘못 입력했으면 삭제 후 다시 등록합니다.
+      allow update: if false;
+
+      // 삭제: 본인 기록이고, 개체가 출하·폐사 상태가 아닌 경우만
+      //       (개체를 삭제하는 같은 일괄 작업 안에서는 개체가 사라지므로 허용 → getAfter/existsAfter)
+      allow delete: if isOwner(resource.data.ownerId)
+        && (!existsAfter(/databases/$(database)/documents/animals/$(resource.data.animalId))
+          || !isTerminal(getAfter(/databases/$(database)/documents/animals/$(resource.data.animalId)).data.status));
     }
 
     // ── 기본 정책 ──────────────────────────────

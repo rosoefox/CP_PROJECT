@@ -36,11 +36,17 @@ function NotificationCenter() {
       domainEvents.subscribe(EVENTS.RECORD_CREATED, ({ animal, record }) =>
         push({ level: 'ok', title: `${animal.tagNumber} ${record.date} 기록을 저장했습니다.` }),
       ),
+      domainEvents.subscribe(EVENTS.RECORD_DELETED, ({ animal, record }) =>
+        push({ level: 'ok', title: `${animal.tagNumber} ${record.date} 기록을 삭제했습니다.` }),
+      ),
       domainEvents.subscribe(EVENTS.ANIMAL_STATUS_CHANGED, ({ animal, to }) =>
         push({ level: 'ok', title: `${animal.tagNumber} 상태를 '${getAnimalState(to).label}'(으)로 변경했습니다.` }),
       ),
       domainEvents.subscribe(EVENTS.ANIMAL_CREATED, ({ animal }) =>
         push({ level: 'ok', title: `${animal.tagNumber} 개체를 등록했습니다.` }),
+      ),
+      domainEvents.subscribe(EVENTS.ANIMAL_DELETED, ({ animal }) =>
+        push({ level: 'ok', title: `${animal.tagNumber} 개체와 기록을 삭제했습니다.` }),
       ),
     ];
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());

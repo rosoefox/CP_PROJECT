@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import HealthRecordForm from '../components/HealthRecordForm';
 import StatusBadge from '../components/StatusBadge';
 import { animalRepository } from '../repositories/animalRepository';
@@ -11,11 +11,13 @@ import { detectAnomalies } from '../domain/anomaly';
 
 function AnimalDetailPage() {
   const { animalId } = useParams();
+  const navigate = useNavigate();
   const [animal, setAnimal] = useState(null);
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [statusError, setStatusError] = useState('');
+  const [recordError, setRecordError] = useState('');
 
   useEffect(() => {
     Promise.all([animalRepository.get(animalId), recordRepository.listByAnimal(animalId)])
@@ -61,6 +63,29 @@ function AnimalDetailPage() {
     setRecords((prev) => [record, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
   };
 
+  const handleDeleteAnimal = async () => {
+    const message = `${animal.tagNumber} 개체와 건강 기록 ${records.length}건을 모두 삭제할까요?\n삭제한 데이터는 되돌릴 수 없습니다. (출하·폐사 이력을 남기려면 상태 변경을 사용하세요.)`;
+    if (!window.confirm(message)) return;
+    try {
+      setStatusError('');
+      await livestockService.deleteAnimal(animal);
+      navigate('/animals', { replace: true });
+    } catch (e) {
+      setStatusError(e.message);
+    }
+  };
+
+  const handleDeleteRecord = async (record) => {
+    if (!window.confirm(`${record.date} 기록을 삭제할까요? 삭제한 기록은 되돌릴 수 없습니다.`)) return;
+    try {
+      setRecordError('');
+      await livestockService.deleteHealthRecord(animal, record);
+      setRecords((prev) => prev.filter((item) => item.id !== record.id));
+    } catch (e) {
+      setRecordError(e.message);
+    }
+  };
+
   return (
     <section>
       <Link to="/animals" className="back-link">← 개체 목록</Link>
@@ -88,6 +113,9 @@ function AnimalDetailPage() {
               ))}
             </select>
           )}
+          <button className="btn btn-small btn-danger" onClick={handleDeleteAnimal}>
+            개체 삭제
+          </button>
         </div>
       </div>
       {statusError && <p className="alert alert-danger">{statusError}</p>}
@@ -103,6 +131,7 @@ function AnimalDetailPage() {
       )}
 
       <h3>건강 기록</h3>
+      {recordError && <p className="alert alert-danger">{recordError}</p>}
       {records.length === 0 ? (
         <div className="empty">아직 기록이 없습니다.</div>
       ) : (
@@ -116,6 +145,7 @@ function AnimalDetailPage() {
                 <th>체중</th>
                 <th>판정</th>
                 <th>메모</th>
+                {state.canAddRecord() && <th aria-label="관리" />}
               </tr>
             </thead>
             <tbody>
@@ -139,6 +169,13 @@ function AnimalDetailPage() {
                       )}
                     </td>
                     <td className="muted">{record.note || ''}</td>
+                    {state.canAddRecord() && (
+                      <td>
+                        <button className="btn btn-small btn-danger" onClick={() => handleDeleteRecord(record)}>
+                          삭제
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 );
               })}
