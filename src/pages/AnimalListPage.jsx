@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom';
 import AnimalForm from '../components/AnimalForm';
 import StatusBadge from '../components/StatusBadge';
 import { animalRepository } from '../repositories/animalRepository';
-import { ANIMAL_STATUS } from '../domain/animalStatus';
+import { livestockService } from '../services';
+import { ANIMAL_STATES } from '../domain/animalState';
 import { getSpecies, SPECIES_OPTIONS } from '../domain/species';
+import { DEFAULT_SORT, getSortStrategy, SORT_STRATEGIES, sortAnimals } from '../domain/sortStrategies';
 
 function AnimalListPage() {
   const [animals, setAnimals] = useState([]);
@@ -13,6 +15,7 @@ function AnimalListPage() {
   const [showForm, setShowForm] = useState(false);
   const [speciesFilter, setSpeciesFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [sortKey, setSortKey] = useState(DEFAULT_SORT.key);
 
   useEffect(() => {
     animalRepository
@@ -24,16 +27,19 @@ function AnimalListPage() {
 
   const filtered = useMemo(
     () =>
-      animals.filter(
-        (animal) =>
-          (!speciesFilter || animal.species === speciesFilter) &&
-          (!statusFilter || animal.status === statusFilter),
+      sortAnimals(
+        animals.filter(
+          (animal) =>
+            (!speciesFilter || animal.species === speciesFilter) &&
+            (!statusFilter || animal.status === statusFilter),
+        ),
+        getSortStrategy(sortKey),
       ),
-    [animals, speciesFilter, statusFilter],
+    [animals, speciesFilter, statusFilter, sortKey],
   );
 
   const handleCreate = async (data) => {
-    const created = await animalRepository.create(data);
+    const created = await livestockService.registerAnimal(data);
     setAnimals((prev) => [created, ...prev]);
     setShowForm(false);
   };
@@ -68,9 +74,16 @@ function AnimalListPage() {
         </select>
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">전체 상태</option>
-          {Object.entries(ANIMAL_STATUS).map(([value, info]) => (
-            <option key={value} value={value}>
-              {info.label}
+          {ANIMAL_STATES.map((state) => (
+            <option key={state.key} value={state.key}>
+              {state.label}
+            </option>
+          ))}
+        </select>
+        <select value={sortKey} onChange={(e) => setSortKey(e.target.value)} aria-label="정렬">
+          {SORT_STRATEGIES.map((strategy) => (
+            <option key={strategy.key} value={strategy.key}>
+              {strategy.label}
             </option>
           ))}
         </select>
