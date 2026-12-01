@@ -809,39 +809,79 @@ textarea {
 
 /* ── 로그인 ─────────────────────────── */
 .auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 900px;
+  margin: 16px auto 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+}
+
+.auth-intro {
   display: flex;
-  justify-content: center;
-  padding: 48px 0;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px;
+  background: var(--color-panel);
+  color: var(--color-on-panel);
+}
+
+.auth-intro-title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+
+.auth-intro-text {
+  margin: 14px 0 0;
+  color: #d5eadf;
+}
+
+.auth-animals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 2.2rem;
+  line-height: 1.2;
 }
 
 .auth-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 100%;
-  max-width: 380px;
+  justify-content: center;
+  gap: 16px;
+  min-height: 440px;
+  padding: 40px;
 }
 
 .auth-card h2 {
-  margin: 0;
+  margin: 0 0 4px;
 }
 
-.auth-card > p {
-  margin: 0 0 8px;
+.auth-card .alert {
+  margin: 0;
 }
 
 .btn-block {
   width: 100%;
   margin-top: 4px;
+  padding-block: 11px;
 }
 
 .btn-link {
   padding: 4px;
   border: none;
+  border-radius: 6px;
   background: none;
   color: var(--color-primary);
   font: inherit;
   font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -852,33 +892,42 @@ textarea {
 /* ── 알림(토스트) ───────────────────── */
 .toast-stack {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  right: 20px;
+  bottom: 20px;
   z-index: 100;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  width: min(360px, calc(100vw - 32px));
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
 }
 
 .toast {
   display: flex;
   gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-left: 4px solid #16a34a;
-  border-radius: 8px;
-  background: var(--color-bg);
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
-  font-size: 0.9rem;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: var(--color-ok-soft);
+  color: var(--color-ok);
+  box-shadow: var(--shadow-float);
+  font-size: 0.92rem;
+  animation: toast-in 0.2s ease-out;
 }
 
 .toast-warn {
-  border-left-color: #d97706;
+  background: var(--color-warn-soft);
+  color: var(--color-warn);
 }
 
 .toast-danger {
-  border-left-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 .toast-body {
@@ -887,17 +936,134 @@ textarea {
 }
 
 .toast-body ul {
-  margin: 4px 0;
+  margin: 6px 0;
   padding-left: 18px;
+}
+
+.toast-body a {
+  color: inherit;
+  font-weight: 700;
 }
 
 .toast-close {
   align-self: flex-start;
-  padding: 0 4px;
+  width: 28px;
+  height: 28px;
+  margin: -3px -6px 0 0;
+  padding: 0;
   border: none;
+  border-radius: 50%;
   background: none;
-  color: var(--color-muted);
+  color: inherit;
   font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
+}
+
+.toast-close:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* ── 태블릿·휴대폰 ───────────────────── */
+@media (max-width: 760px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .stat-main {
+    grid-column: 1 / -1;
+  }
+
+  .dashboard-grid,
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-intro {
+    gap: 20px;
+    padding: 28px 24px;
+  }
+
+  .auth-intro-title {
+    font-size: 1.5rem;
+  }
+
+  .auth-card {
+    min-height: 0;
+    padding: 28px 24px;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header-inner {
+    padding: 10px 16px;
+  }
+
+  /* 메뉴를 둘째 줄로 내려 전체 너비로 펼칩니다. */
+  .nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .nav-link {
+    flex: 1;
+    text-align: center;
+  }
+
+  .user-name {
+    max-width: 96px;
+  }
+
+  .app-main {
+    padding: 20px 16px 48px;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
+
+  .card {
+    padding: 18px 16px;
+  }
+
+  .stats {
+    gap: 8px;
+  }
+
+  .stat {
+    padding: 14px 12px;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+  }
+
+  .stat-value {
+    font-size: 1.6rem;
+  }
+
+  .toolbar select {
+    flex: 1 1 40%;
+    padding-inline: 8px;
+  }
+
+  .animal-row {
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  .detail-icon {
+    width: 56px;
+    height: 56px;
+    font-size: 1.9rem;
+  }
+
+  .detail-header .animal-main {
+    flex-basis: 180px;
+  }
+
+  .toast-stack {
+    right: 16px;
+    bottom: 16px;
+  }
 }
