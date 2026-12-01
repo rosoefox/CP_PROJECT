@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import EarTag from '../components/EarTag';
 import HealthRecordForm from '../components/HealthRecordForm';
 import StatusBadge from '../components/StatusBadge';
 import { animalRepository } from '../repositories/animalRepository';
@@ -91,10 +92,11 @@ function AnimalDetailPage() {
       <Link to="/animals" className="back-link">← 개체 목록</Link>
 
       <div className="card detail-header">
-        <span className="detail-icon">{species.icon}</span>
+        <span className="detail-icon" aria-hidden="true">{species.icon}</span>
         <div className="animal-main">
           <h2>
-            {animal.tagNumber} {animal.name && <span className="muted">· {animal.name}</span>}
+            <EarTag large>{animal.tagNumber}</EarTag>
+            {animal.name}
           </h2>
           <p className="muted">
             {species.label} · {animal.sex === 'F' ? '암' : '수'} · {animal.birthDate}생
@@ -157,7 +159,7 @@ function AnimalDetailPage() {
                     <td>{record.temperature != null ? `${record.temperature}℃` : '-'}</td>
                     <td>{record.feedKg != null ? `${record.feedKg}kg` : '-'}</td>
                     <td>{record.weightKg != null ? `${record.weightKg}kg` : '-'}</td>
-                    <td>
+                    <td className="cell-wrap">
                       {alerts.length === 0 ? (
                         <span className="badge badge-ok">정상</span>
                       ) : (
@@ -168,7 +170,7 @@ function AnimalDetailPage() {
                         ))
                       )}
                     </td>
-                    <td className="muted">{record.note || ''}</td>
+                    <td className="cell-wrap muted">{record.note || ''}</td>
                     {state.canAddRecord() && (
                       <td>
                         <button className="btn btn-small btn-danger" onClick={() => handleDeleteRecord(record)}>

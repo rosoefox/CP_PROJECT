@@ -4,6 +4,7 @@ import Field from '../components/Field';
 import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
 import { validateCredentials } from '../domain/credentials';
+import { SPECIES } from '../domain/species';
 
 const EMPTY = { email: '', password: '', passwordConfirm: '', displayName: '' };
 
@@ -60,9 +61,24 @@ function LoginPage() {
 
   return (
     <div className="auth-page">
-      <form className="card auth-card" onSubmit={handleSubmit} noValidate>
+      <div className="auth-intro">
+        <div>
+          <p className="auth-intro-title">우리 농장 가축 건강, 매일 기록하고 빠르게 확인하세요</p>
+          <p className="auth-intro-text">
+            체온, 사료 섭취량, 체중을 기록하면 이상 징후를 찾아 알려드립니다.
+          </p>
+        </div>
+        <div className="auth-animals" aria-hidden="true">
+          {Object.entries(SPECIES)
+            .filter(([key]) => key !== 'other')
+            .map(([key, species]) => (
+              <span key={key}>{species.icon}</span>
+            ))}
+        </div>
+      </div>
+
+      <form className="auth-card" onSubmit={handleSubmit} noValidate>
         <h2>{isSignup ? '회원가입' : '로그인'}</h2>
-        <p className="muted">🐄 축산 케어 · 우리 농장 가축 건강 관리</p>
 
         {isSignup && (
           <Field label="농장(사용자) 이름" error={errors.displayName}>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AnimalForm from '../components/AnimalForm';
+import EarTag from '../components/EarTag';
 import StatusBadge from '../components/StatusBadge';
 import { animalRepository } from '../repositories/animalRepository';
 import { livestockService } from '../services';
@@ -64,7 +65,7 @@ function AnimalListPage() {
       )}
 
       <div className="toolbar">
-        <select value={speciesFilter} onChange={(e) => setSpeciesFilter(e.target.value)}>
+        <select value={speciesFilter} onChange={(e) => setSpeciesFilter(e.target.value)} aria-label="축종">
           <option value="">전체 축종</option>
           {SPECIES_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -72,7 +73,7 @@ function AnimalListPage() {
             </option>
           ))}
         </select>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} aria-label="상태">
           <option value="">전체 상태</option>
           {ANIMAL_STATES.map((state) => (
             <option key={state.key} value={state.key}>
@@ -105,10 +106,12 @@ function AnimalListPage() {
             return (
               <li key={animal.id}>
                 <Link to={`/animals/${animal.id}`} className="animal-row">
-                  <span className="animal-icon">{species.icon}</span>
+                  <span className="animal-icon" aria-hidden="true">{species.icon}</span>
                   <span className="animal-main">
-                    <strong>{animal.tagNumber}</strong>
-                    {animal.name && <span className="muted"> · {animal.name}</span>}
+                    <span className="animal-title">
+                      <EarTag>{animal.tagNumber}</EarTag>
+                      {animal.name}
+                    </span>
                     <span className="animal-sub muted">
                       {species.label} · {animal.sex === 'F' ? '암' : '수'} · {animal.birthDate}생
                     </span>
