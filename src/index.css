@@ -381,13 +381,53 @@ textarea {
   }
 }
 
+/* ── 귀표(개체번호) ──────────────────── */
+.ear-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 2px 10px 2px 8px;
+  border-radius: 6px;
+  background: var(--color-tag);
+  color: var(--color-tag-text);
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* 귀에 다는 구멍 */
+.ear-tag::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-tag-text);
+  opacity: 0.75;
+}
+
+.ear-tag-large {
+  padding: 4px 14px 4px 11px;
+  border-radius: 8px;
+  font-size: 1.3rem;
+}
+
+.ear-tag-large::before {
+  width: 10px;
+  height: 10px;
+}
+
 /* ── 목록 ───────────────────────────── */
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .page-header h2 {
@@ -399,15 +439,21 @@ textarea {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+}
+
+.toolbar .muted {
+  margin-left: auto;
 }
 
 .animal-list {
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .animal-list li + li {
@@ -417,18 +463,31 @@ textarea {
 .animal-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 14px;
+  padding: 14px 18px;
   color: inherit;
   text-decoration: none;
+  transition: background-color 0.15s;
 }
 
 .animal-row:hover {
-  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  background: color-mix(in srgb, var(--color-primary-soft) 55%, transparent);
 }
 
-.animal-icon {
-  font-size: 1.5rem;
+.animal-row:focus-visible {
+  outline-offset: -3px;
+}
+
+.animal-icon,
+.detail-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-small);
+  background: var(--color-primary-soft);
+  font-size: 1.6rem;
 }
 
 .animal-main {
@@ -436,64 +495,102 @@ textarea {
   min-width: 0;
 }
 
+.animal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 600;
+}
+
 .animal-sub {
   display: block;
-  font-size: 0.85rem;
+  margin-top: 4px;
+  font-size: 0.87rem;
+}
+
+.animal-row .badge {
+  flex: none;
 }
 
 /* ── 개체 상세 ───────────────────────── */
 .back-link {
   display: inline-block;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  font-weight: 600;
   text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
 }
 
 .detail-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
+}
+
+.detail-header .animal-main {
+  flex-basis: 240px;
 }
 
 .detail-header h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
   margin: 0;
+  font-size: 1.4rem;
 }
 
 .detail-header p {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
 }
 
 .detail-icon {
-  font-size: 2.5rem;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius);
+  font-size: 2.6rem;
 }
 
 .detail-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
+.detail-status select {
+  padding-block: 5px;
+  font-size: 0.85rem;
+}
+
 .form-grid-full {
   grid-template-columns: 1fr;
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 /* ── 표 ─────────────────────────────── */
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .table th,
 .table td {
-  padding: 10px 12px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
   text-align: left;
   white-space: nowrap;
@@ -501,6 +598,7 @@ textarea {
 
 .table th {
   color: var(--color-muted);
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
@@ -508,14 +606,27 @@ textarea {
   border-bottom: none;
 }
 
-.table td .badge + .badge {
-  margin-left: 4px;
+/* 판정 문구와 메모는 길어질 수 있어 칸 안에서 줄을 바꿉니다. */
+.table .cell-wrap {
+  min-width: 180px;
+  white-space: normal;
+}
+
+.table .cell-wrap .badge {
+  margin: 2px 4px 2px 0;
+  border-radius: 10px;
+  white-space: normal;
 }
 
 /* ── 대시보드 ───────────────────────── */
+.page-date {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: 1.5fr repeat(3, 1fr);
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -523,81 +634,177 @@ textarea {
 .stat {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 16px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 
 .stat-label {
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--color-muted);
 }
 
 .stat-value {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .stat-value small {
-  margin-left: 2px;
-  font-size: 0.9rem;
-  font-weight: 400;
-  color: var(--color-muted);
+  margin-left: 3px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
-.stat-warn .stat-value {
-  color: #d97706;
+.stat-main {
+  border-color: var(--color-panel);
+  background: var(--color-panel);
+  color: var(--color-on-panel);
 }
 
-.stat-danger .stat-value {
+.stat-main .stat-label {
+  color: inherit;
+}
+
+.stat-main .stat-value {
+  font-size: 2.8rem;
+}
+
+/* 주의가 필요한 값은 글자색과 배경색을 함께 바꿉니다. */
+.stat-warn,
+.stat-warn .stat-label {
+  color: var(--color-warn);
+}
+
+.stat-warn {
+  border-color: transparent;
+  background: var(--color-warn-soft);
+}
+
+.stat-danger,
+.stat-danger .stat-label {
   color: var(--color-danger);
 }
 
-.species-chips {
+.stat-danger {
+  border-color: transparent;
+  background: var(--color-danger-soft);
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.dashboard-grid > .card {
+  margin: 0;
+}
+
+.dashboard-grid .card p {
+  margin: 0;
+}
+
+.species-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.species-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+
+.species-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.species-list strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.chip {
-  padding: 6px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: inherit;
+.tag-links a {
+  border-radius: 6px;
   text-decoration: none;
 }
 
-a.chip:hover {
-  border-color: var(--color-primary);
+.tag-links a:hover .ear-tag {
+  filter: brightness(0.94);
 }
 
 .alert-list {
+  display: grid;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .alert-item {
-  padding: 10px 12px;
-  border-left: 4px solid #d97706;
-  border-radius: 4px;
-  background: color-mix(in srgb, #d97706 8%, transparent);
-}
-
-.alert-item + .alert-item {
-  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-small);
+  background: var(--color-warn-soft);
 }
 
 .alert-item-danger {
-  border-left-color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  background: var(--color-danger-soft);
+}
+
+.alert-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.alert-item-head a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.alert-item-head a:hover {
+  text-decoration: underline;
+}
+
+.alert-item-date {
+  margin-left: auto;
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .alert-item ul {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   padding-left: 20px;
-  font-size: 0.9rem;
+  list-style: disc;
+  color: var(--color-warn);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.alert-item-danger ul {
+  color: var(--color-danger);
 }
 
 /* ── 로그인 ─────────────────────────── */
