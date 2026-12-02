@@ -29,12 +29,17 @@ npm run preview  # 빌드 결과 미리보기
 
 ## 테스트
 ```bash
-npm test             # 전체 테스트 1회 실행
+npm test             # 단위 테스트 1회 실행
 npm run test:watch   # 변경 감지 모드
+npm run test:rules   # Security Rules 테스트 (Java 21 이상 필요)
 ```
 
+`test:rules`는 Firestore 에뮬레이터를 띄워 `firestore.rules`를 검증합니다. 데모 프로젝트 ID(`demo-cp-project`)를 쓰므로 실제 Firebase 프로젝트와 데이터에는 접속하지 않습니다. 테스트 코드는 `tests/rules/`에 있습니다.
+
 ## CI
-`main` 브랜치 push 및 PR마다 GitHub Actions가 `npm ci → npm test → npm run build`를 실행합니다. (`.github/workflows/ci.yml`)
+`main` 브랜치 push 및 PR마다 GitHub Actions가 두 작업을 실행합니다. (`.github/workflows/ci.yml`)
+- `build-and-test`: `npm ci → npm test → npm run build`
+- `security-rules`: Java 21 설치 → `npm ci → npm run test:rules`
 
 ## Firestore Security Rules
 접근 규칙은 [`firestore.rules`](firestore.rules)에서 관리합니다.
@@ -53,6 +58,15 @@ npm run test:watch   # 변경 감지 모드
 | `animals` | 본인 소유 | 본인 소유 + `active` 상태로만 | 본인 소유, 소유자·개체번호 변경 불가, 출하·폐사 후 불가, 허용된 상태 전이만 | 본인 소유 (해당 개체의 기록도 함께 삭제) |
 | `healthRecords` | 본인 소유 | 본인 개체 + 출하·폐사 아님 + 같은 날짜 중복 불가 | 불가 (삭제 후 다시 등록) | 본인 소유 + 개체가 출하·폐사 아님 (개체와 함께 삭제할 때는 허용) |
 | 그 외 경로 | 불가 | 불가 | 불가 | 불가 |
+
+### 권한 검증
+위 표의 허용·거절을 `npm run test:rules`가 자동으로 확인합니다. 사용자 두 명(Alice, Bob)과 로그아웃 상태를 가정합니다.
+
+| 검증 항목 | 테스트 파일 |
+|---|---|
+| 로그아웃 상태: 프로필·개체·기록 조회와 등록 거절 | `users.spec.js`, `animals.spec.js`, `healthRecords.spec.js` |
+| 다른 사용자: Alice의 데이터 조회·수정·삭제, Alice 명의 등록 거절 | 위와 같음 |
+| 본인: 허용된 동작 성공, 잘못된 값·상태 전이·출하 개체 기록 거절 | `animals.spec.js`, `healthRecords.spec.js` |
 
 ### 규칙 적용
 - **콘솔:** Firebase 콘솔 → Firestore Database → 규칙 탭에 `firestore.rules` 내용을 붙여넣고 게시
