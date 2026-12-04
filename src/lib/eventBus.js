@@ -8,6 +8,7 @@
 
 export const EVENTS = {
   ANIMAL_CREATED: 'animal.created',
+  ANIMAL_UPDATED: 'animal.updated',
   ANIMAL_STATUS_CHANGED: 'animal.statusChanged',
   ANIMAL_DELETED: 'animal.deleted',
   RECORD_CREATED: 'record.created',

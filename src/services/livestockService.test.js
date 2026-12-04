@@ -63,6 +63,33 @@ describe('livestockService', () => {
     expect(repos.recordRepository.create).not.toHaveBeenCalled();
   });
 
+  it('정보 수정: 바뀐 필드만 저장하고 ANIMAL_UPDATED 발행', async () => {
+    const updated = vi.fn();
+    events.subscribe(EVENTS.ANIMAL_UPDATED, updated);
+
+    const animal = { id: 'a1', tagNumber: 'KR-0001', name: '순이', species: 'cattle', sex: 'F', birthDate: '2025-03-01', status: 'treatment' };
+    await service.updateAnimal(animal, { ...animal, name: '복순이' });
+
+    expect(repos.animalRepository.update).toHaveBeenCalledWith('a1', { name: '복순이' });
+    expect(updated.mock.calls[0][0]).toMatchObject({ fields: ['name'] });
+  });
+
+  it('정보 수정: 바뀐 게 없으면 저장·발행하지 않고 원래 개체 반환', async () => {
+    const updated = vi.fn();
+    events.subscribe(EVENTS.ANIMAL_UPDATED, updated);
+
+    const animal = { id: 'a1', name: '순이', species: 'cattle', sex: 'F', birthDate: '2025-03-01', status: 'active' };
+    await expect(service.updateAnimal(animal, { ...animal })).resolves.toBe(animal);
+    expect(repos.animalRepository.update).not.toHaveBeenCalled();
+    expect(updated).not.toHaveBeenCalled();
+  });
+
+  it('정보 수정: 출하·폐사 개체는 수정하지 않음', async () => {
+    const animal = { id: 'a1', name: '순이', status: 'dead' };
+    await expect(service.updateAnimal(animal, { name: '새 이름' })).rejects.toThrow('폐사 처리된 개체는 정보를 수정할 수 없습니다.');
+    expect(repos.animalRepository.update).not.toHaveBeenCalled();
+  });
+
   it('상태 변경: 허용된 전이는 저장 후 ANIMAL_STATUS_CHANGED 발행', async () => {
     const changed = vi.fn();
     events.subscribe(EVENTS.ANIMAL_STATUS_CHANGED, changed);

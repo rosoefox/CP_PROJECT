@@ -1,4 +1,5 @@
 import { getAnimalState } from '../domain/animalState';
+import { changedAnimalFields } from '../domain/animalValidation';
 import { createAnomalyDetector, highestLevel } from '../domain/anomaly';
 import { EVENTS } from '../lib/eventBus';
 
@@ -17,6 +18,24 @@ export function createLivestockService({ animalRepository, recordRepository, eve
       const animal = await animalRepository.create(data);
       events.publish(EVENTS.ANIMAL_CREATED, { animal });
       return animal;
+    },
+
+    /**
+     * 개체 정보(이름·축종·성별·출생일)를 수정합니다. 바뀐 필드만 저장하고, 바뀐 게 없으면 저장하지 않습니다.
+     * 출하·폐사 개체는 확정된 이력이므로 수정할 수 없습니다. (상태 패턴의 isTerminal)
+     * @returns {Promise<object>} 수정된 개체 (변경이 없으면 원래 개체)
+     */
+    async updateAnimal(animal, input) {
+      const state = getAnimalState(animal.status);
+      if (state.isTerminal) {
+        throw new Error(`${state.label} 처리된 개체는 정보를 수정할 수 없습니다.`);
+      }
+      const changes = changedAnimalFields(animal, input);
+      if (Object.keys(changes).length === 0) return animal;
+
+      const updated = await animalRepository.update(animal.id, changes);
+      events.publish(EVENTS.ANIMAL_UPDATED, { animal: updated, fields: Object.keys(changes) });
+      return updated;
     },
 
     /** 상태 패턴으로 전이 가능 여부를 확인한 뒤 저장하고, 변경 사실을 알립니다. */
