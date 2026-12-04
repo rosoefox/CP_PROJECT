@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { domainEvents, EVENTS } from '../lib/eventBus';
 import { getAnimalState } from '../domain/animalState';
 
-const AUTO_DISMISS_MS = { ok: 4000, warn: 8000, danger: 12000 };
+const FIELD_LABELS = { name: '이름', species: '축종', sex: '성별', birthDate: '출생일' };
+const AUTO_DISMISS_MS ={ ok: 4000, warn: 8000, danger: 12000 };
 
 // 도메인 이벤트를 구독해 화면 오른쪽 아래에 알림(토스트)을 띄우는 구독자(Observer)
 function NotificationCenter() {
@@ -38,6 +39,13 @@ function NotificationCenter() {
       ),
       domainEvents.subscribe(EVENTS.RECORD_DELETED, ({ animal, record }) =>
         push({ level: 'ok', title: `${animal.tagNumber} ${record.date} 기록을 삭제했습니다.` }),
+      ),
+      domainEvents.subscribe(EVENTS.ANIMAL_UPDATED, ({ animal, fields }) =>
+        push({
+          level: 'ok',
+          title: `${animal.tagNumber} 정보를 수정했습니다.`,
+          lines: [`변경: ${fields.map((field) => FIELD_LABELS[field] ?? field).join(', ')}`],
+        }),
       ),
       domainEvents.subscribe(EVENTS.ANIMAL_STATUS_CHANGED, ({ animal, to }) =>
         push({ level: 'ok', title: `${animal.tagNumber} 상태를 '${getAnimalState(to).label}'(으)로 변경했습니다.` }),
