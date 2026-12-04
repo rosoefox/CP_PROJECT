@@ -59,6 +59,7 @@
 - **문제:** 상태에 따라 갈 수 있는 다음 상태, 기록 추가 가능 여부, 확인 문구가 다르다. 기존에는 설정 객체와 `canTransition/isEditable` 함수, 화면의 상태 키 비교로 흩어져 있었다.
 - **적용:** `AnimalState` 추상 상태와 `ActiveState/TreatmentState/ShippedState/DeadState`(종료 상태 공통 동작은 `TerminalState`). 화면·서비스·대시보드는 `getAnimalState(status)`로 얻은 상태 객체에 위임한다.
 - **전후 비교:** 커밋 `2205314`.
+- **확장 사례:** 개체 정보 수정을 추가할 때 "출하·폐사 개체는 수정 불가"를 서비스와 화면이 모두 `state.isTerminal`로 판단해, 상태 키를 직접 비교하는 코드를 새로 쓰지 않았다.
 - **함께 적용:** 같은 규칙을 `firestore.rules`의 `validTransition`에도 두어, 화면을 우회한 요청도 서버에서 거절한다.
 
 ### 6. Strategy
@@ -74,11 +75,12 @@
 - **문제:** 필드마다 "필수 → 형식 → 범위 → 중복"을 순서대로 검사하고, 처음 실패한 단계에서 멈춰야 한다. 폼마다 if/else if 사슬이 반복되었다.
 - **적용:** `ValidationHandler(setNext/handle)`, `RuleHandler`, `OptionalHandler`(빈 값이면 사슬 종료), `chain(...)`, `validateFields`. 개체·건강 기록·로그인 검증을 필드별 사슬 스키마로 교체했다.
 - **전후 비교:** 커밋 `0301f28`. 기존 오류 메시지와 동작이 같고, 기존 검증 테스트가 전부 통과했다.
+- **확장 사례:** 개체 정보 수정 검증(`validateAnimalEdit`)은 등록 사슬의 축종·성별·이름 처리기를 그대로 쓰고, 출생일 사슬 끝에 "첫 건강 기록 날짜 이전" 처리기 하나만 추가했다.
 
 ### 9. Observer
 - **문제:** 기록 저장 후 이상 징후 알림, 저장 완료 안내, 상태 변경 안내가 필요하다. 저장 코드가 알림 UI를 직접 호출하면 반응을 추가할 때마다 저장 코드를 고쳐야 한다.
-- **적용:** `EventBus`(Subject)의 `subscribe/publish`. `livestockService`가 `RECORD_CREATED`, `RECORD_DELETED`, `ANOMALY_DETECTED`, `ANIMAL_STATUS_CHANGED`, `ANIMAL_CREATED`, `ANIMAL_DELETED`를 발행하고, `NotificationCenter`가 구독해 토스트를 띄운다.
-- **확장 사례:** 삭제 기능을 추가할 때 이벤트 2개와 구독자만 추가했고, 기존 발행·구독 코드는 고치지 않았다.
+- **적용:** `EventBus`(Subject)의 `subscribe/publish`. `livestockService`가 `RECORD_CREATED`, `RECORD_DELETED`, `ANOMALY_DETECTED`, `ANIMAL_CREATED`, `ANIMAL_UPDATED`, `ANIMAL_STATUS_CHANGED`, `ANIMAL_DELETED`를 발행하고, `NotificationCenter`가 구독해 토스트를 띄운다.
+- **확장 사례:** 삭제 기능(이벤트 2개)과 정보 수정 기능(이벤트 1개)을 추가할 때 이벤트와 구독자만 추가했고, 기존 발행·구독 코드는 고치지 않았다.
 - **검증:** 서비스 테스트가 가짜 저장소와 새 이벤트 버스로 발행 여부를 확인한다.
 
 ### 10. Decorator

@@ -109,6 +109,28 @@ describe('Security Rules: animals', () => {
       await assertSucceeds(updateDoc(doc(as(env, ALICE), 'animals', 'alice-cow'), { status: 'treatment' }));
     });
 
+    it('이름·축종·성별·출생일을 수정할 수 있다', async () => {
+      await assertSucceeds(
+        updateDoc(doc(as(env, ALICE), 'animals', 'alice-cow'), {
+          name: '복순이',
+          species: 'cattle',
+          sex: 'M',
+          birthDate: '2024-01-05',
+          updatedAt: serverTimestamp(),
+        }),
+      );
+    });
+
+    it('수정할 때도 형식 검사를 한다 (없는 축종, 30자 넘는 이름)', async () => {
+      const ref = doc(as(env, ALICE), 'animals', 'alice-cow');
+      await assertFails(updateDoc(ref, { species: 'dragon' }));
+      await assertFails(updateDoc(ref, { name: '가'.repeat(31) }));
+    });
+
+    it('다른 사용자는 정보를 수정할 수 없다', async () => {
+      await assertFails(updateDoc(doc(as(env, BOB), 'animals', 'alice-cow'), { name: '내 소' }));
+    });
+
     it('소유자와 개체번호는 바꿀 수 없다', async () => {
       const ref = doc(as(env, ALICE), 'animals', 'alice-cow');
       await assertFails(updateDoc(ref, { ownerId: BOB }));
