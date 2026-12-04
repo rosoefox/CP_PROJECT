@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import AnimalForm from '../components/AnimalForm';
 import EarTag from '../components/EarTag';
 import HealthRecordForm from '../components/HealthRecordForm';
 import StatusBadge from '../components/StatusBadge';
@@ -19,6 +20,7 @@ function AnimalDetailPage() {
   const [error, setError] = useState('');
   const [statusError, setStatusError] = useState('');
   const [recordError, setRecordError] = useState('');
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     Promise.all([animalRepository.get(animalId), recordRepository.listByAnimal(animalId)])
@@ -56,6 +58,14 @@ function AnimalDetailPage() {
     } catch (e) {
       setStatusError(e.message);
     }
+  };
+
+  // 가장 이른 건강 기록 날짜: 출생일을 이보다 늦게 고칠 수 없습니다.
+  const firstRecordDate = records.reduce((min, record) => (!min || record.date < min ? record.date : min), '');
+
+  const handleUpdateAnimal = async (input) => {
+    setAnimal(await livestockService.updateAnimal(animal, input));
+    setEditing(false);
   };
 
   const handleCreateRecord = async (data) => {
@@ -115,12 +125,26 @@ function AnimalDetailPage() {
               ))}
             </select>
           )}
+          {!state.isTerminal && !editing && (
+            <button className="btn btn-small" onClick={() => setEditing(true)}>
+              정보 수정
+            </button>
+          )}
           <button className="btn btn-small btn-danger" onClick={handleDeleteAnimal}>
             개체 삭제
           </button>
         </div>
       </div>
       {statusError && <p className="alert alert-danger">{statusError}</p>}
+
+      {editing && (
+        <AnimalForm
+          animal={animal}
+          firstRecordDate={firstRecordDate || undefined}
+          onSubmit={handleUpdateAnimal}
+          onCancel={() => setEditing(false)}
+        />
+      )}
 
       {state.canAddRecord() ? (
         <HealthRecordForm

@@ -313,6 +313,14 @@ textarea {
   resize: vertical;
 }
 
+input:disabled,
+select:disabled {
+  border-color: var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
 .field.has-error input,
 .field.has-error select,
 .field.has-error textarea {
