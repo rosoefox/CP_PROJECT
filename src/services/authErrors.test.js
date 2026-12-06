@@ -22,6 +22,11 @@ describe('toAuthErrorMessage', () => {
     );
   });
 
+  it('배포 설정 문제(승인되지 않은 도메인, 잘못된 API 키)는 별도 안내', () => {
+    expect(toAuthErrorMessage('auth/unauthorized-domain')).toContain('승인된 도메인');
+    expect(toAuthErrorMessage('auth/invalid-api-key')).toContain('서비스 설정');
+  });
+
   it('알 수 없는 코드나 빈 값은 기본 메시지', () => {
     expect(toAuthErrorMessage({ code: 'auth/unknown' })).toBe(DEFAULT_AUTH_ERROR);
     expect(toAuthErrorMessage(null)).toBe(DEFAULT_AUTH_ERROR);
