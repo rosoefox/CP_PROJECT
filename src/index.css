@@ -225,6 +225,145 @@ body {
   background: rgb(255 255 255 / 0.1);
 }
 
+/* ── 농장 배경 (하늘·구름·언덕) ─────────── */
+.app {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-main,
+.app-error {
+  position: relative;
+}
+
+.farm-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 380px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-bottom) 62%);
+  pointer-events: none;
+}
+
+/* 해는 내용 영역(1040px) 바깥 오른쪽 여백에 둡니다. 여백이 없는 좁은 화면에서는 숨깁니다. */
+.sky-sun {
+  position: absolute;
+  top: 96px;
+  right: max(28px, calc(50% - 520px - 110px));
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-sun);
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-sun) 28%, transparent),
+    0 0 50px 22px color-mix(in srgb, var(--color-sun) 35%, transparent);
+}
+
+/* 별은 밤(다크 모드)에만 보입니다. */
+.sky-stars {
+  position: absolute;
+  inset: 0 0 40%;
+  opacity: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 32%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 22% 58%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 26%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 47% 46%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 58% 30%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 66% 62%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 79% 22%, #fff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 91% 48%, #fff 99%, transparent),
+    radial-gradient(1px 1px at 6% 70%, #fff 99%, transparent);
+}
+
+.cloud {
+  position: absolute;
+  fill: var(--color-cloud);
+  opacity: 0.92;
+  animation: cloud-drift 38s ease-in-out infinite alternate;
+}
+
+.cloud-1 {
+  top: 84px;
+  left: 6%;
+  width: 150px;
+}
+
+.cloud-2 {
+  top: 150px;
+  left: 42%;
+  width: 104px;
+  opacity: 0.75;
+  animation-duration: 46s;
+  animation-direction: alternate-reverse;
+}
+
+.cloud-3 {
+  top: 72px;
+  left: 70%;
+  width: 126px;
+  opacity: 0.85;
+  animation-duration: 54s;
+}
+
+@media (max-width: 1220px) {
+  .sky-sun {
+    display: none;
+  }
+}
+
+@keyframes cloud-drift {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+.hills {
+  position: absolute;
+  right: 0;
+  bottom: 40px;
+  left: 0;
+  width: 100%;
+  height: 120px;
+}
+
+.hill-far {
+  fill: var(--color-hill-far);
+}
+
+.hill-near {
+  fill: var(--color-hill-near);
+}
+
+/* 언덕 아래 풀밭이 바탕색으로 자연스럽게 이어지도록 */
+.meadow-fade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 41px;
+  background: linear-gradient(180deg, var(--color-hill-near), var(--color-bg));
+}
+
+@media (prefers-color-scheme: dark) {
+  .sky-stars {
+    opacity: 0.85;
+  }
+
+  /* 달: 해와 같은 자리에서 그림자를 겹쳐 초승달 모양으로 */
+  .sky-sun {
+    width: 52px;
+    height: 52px;
+    background: transparent;
+    box-shadow: inset -14px 6px 0 0 var(--color-sun),
+      0 0 40px 6px color-mix(in srgb, var(--color-sun) 18%, transparent);
+  }
+
+  .cloud {
+    opacity: 0.35;
+  }
+}
+
 /* ── 공통 ───────────────────────────── */
 h2 {
   margin: 0 0 20px;
