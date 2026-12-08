@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
 import NotificationCenter from './NotificationCenter';
+import FarmBackdrop from './FarmBackdrop';
 
 const NAV_ITEMS = [
   { to: '/', label: '대시보드', end: true },
@@ -26,6 +27,7 @@ function Layout() {
 
   return (
     <div className="app">
+      <FarmBackdrop />
       <header className="app-header">
         <div className="app-header-inner">
           <h1 className="brand">

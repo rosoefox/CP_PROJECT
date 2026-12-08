@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import FarmScene from '../components/FarmScene';
 import Field from '../components/Field';
 import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
@@ -68,13 +69,11 @@ function LoginPage() {
             체온, 사료 섭취량, 체중을 기록하면 이상 징후를 찾아 알려드립니다.
           </p>
         </div>
-        <div className="auth-animals" aria-hidden="true">
-          {Object.entries(SPECIES)
+        <FarmScene
+          animals={Object.entries(SPECIES)
             .filter(([key]) => key !== 'other')
-            .map(([key, species]) => (
-              <span key={key}>{species.icon}</span>
-            ))}
-        </div>
+            .map(([, species]) => species.icon)}
+        />
       </div>
 
       <form className="auth-card" onSubmit={handleSubmit} noValidate>
