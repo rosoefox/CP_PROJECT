@@ -385,7 +385,7 @@ h3 {
 
 .empty {
   padding: 48px 20px;
-  border: 1px dashed var(--color-border);
+  border: 2px dashed color-mix(in srgb, var(--color-wood) 40%, var(--color-border));
   border-radius: var(--radius);
   background: var(--color-surface);
   text-align: center;
@@ -1016,22 +1016,24 @@ select:disabled {
   max-width: 900px;
   margin: 16px auto 0;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 2px solid color-mix(in srgb, var(--color-wood) 45%, var(--color-border));
   border-radius: 20px;
   background: var(--color-surface);
+  box-shadow: var(--shadow-float);
 }
 
+/* 소개 영역: 하늘 아래 언덕·외양간·울타리가 있는 농장 그림 */
 .auth-intro {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
-  padding: 40px;
-  background: var(--color-panel);
-  color: var(--color-on-panel);
+  position: relative;
+  min-height: 440px;
+  padding: 40px 40px 210px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-sky-top), var(--color-sky-bottom));
+  color: var(--color-text);
 }
 
 .auth-intro-title {
+  position: relative;
   margin: 0;
   font-size: 1.9rem;
   font-weight: 800;
@@ -1040,16 +1042,91 @@ select:disabled {
 }
 
 .auth-intro-text {
+  position: relative;
   margin: 14px 0 0;
-  color: #d5eadf;
+  color: color-mix(in srgb, var(--color-text) 78%, transparent);
+  font-weight: 500;
 }
 
-.auth-animals {
+.farm-scene {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 200px;
+}
+
+.farm-scene svg {
+  width: 100%;
+  height: 100%;
+}
+
+.farm-scene .hill-far {
+  fill: var(--color-hill-far);
+}
+
+.farm-scene .hill-near {
+  fill: var(--color-hill-near);
+}
+
+.barn-wall {
+  fill: #b5432c;
+}
+
+.barn-roof {
+  fill: #7a2c1c;
+}
+
+.barn-door {
+  fill: #8e3322;
+}
+
+.barn-trim {
+  fill: none;
+  stroke: #fff4e4;
+  stroke-width: 3;
+}
+
+.barn-trim-fill {
+  fill: #fff4e4;
+}
+
+.fence rect {
+  fill: var(--color-wood);
+}
+
+.farm-scene-animals {
+  position: absolute;
+  bottom: 10px;
+  left: 24px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 2.2rem;
-  line-height: 1.2;
+  gap: 6px;
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
+}
+
+@media (prefers-color-scheme: dark) {
+  .barn-wall {
+    fill: #7a2e20;
+  }
+
+  .barn-roof {
+    fill: #4d1c13;
+  }
+
+  .barn-door {
+    fill: #5e2117;
+  }
+
+  .barn-trim,
+  .barn-trim-fill {
+    stroke: #d9cbb3;
+  }
+
+  .barn-trim-fill {
+    fill: #f3d27a; /* 밤에는 창문에 불이 켜집니다 */
+  }
 }
 
 .auth-card {
@@ -1182,8 +1259,16 @@ select:disabled {
   }
 
   .auth-intro {
-    gap: 20px;
-    padding: 28px 24px;
+    min-height: 0;
+    padding: 28px 24px 170px;
+  }
+
+  .farm-scene {
+    height: 160px;
+  }
+
+  .farm-scene-animals {
+    font-size: 1.6rem;
   }
 
   .auth-intro-title {
