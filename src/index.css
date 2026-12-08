@@ -4,34 +4,53 @@
 :root {
   color-scheme: light dark;
 
-  --color-bg: #f2f6f3;
-  --color-surface: #ffffff;
-  --color-text: #17251d;
-  --color-muted: #5a6b61;
-  --color-border: #d8e2db;
-  --color-primary: #1d6b45;
-  --color-primary-hover: #155537;
+  /* 바탕: 볏짚·흙 느낌의 따뜻한 크림색, 테두리는 연한 나무색 */
+  --color-bg: #f5eedf;
+  --color-surface: #fffcf4;
+  --color-text: #2f2417;
+  --color-muted: #7a6a52;
+  --color-border: #e4d5b9;
+
+  /* 주색: 풀밭 초록 */
+  --color-primary: #3d7a34;
+  --color-primary-hover: #30652a;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #e0efe6;
+  --color-primary-soft: #e6f0d8;
 
-  --color-ok: #17663f;
-  --color-ok-soft: #dcf1e4;
-  --color-warn: #92500a;
-  --color-warn-soft: #fcecd0;
-  --color-danger: #b4232a;
-  --color-danger-soft: #fbe3e3;
+  /* 보조색: 나무·외양간 갈색 */
+  --color-wood: #8a5a2e;
+  --color-wood-dark: #5f3c1c;
+  --color-wood-soft: #f2e4cd;
+  --color-on-wood: #fff5e2;
+  --color-signboard: #8a5a2e; /* 헤더 간판 */
 
-  /* 강조 영역: 다크 모드에서도 같은 짙은 초록을 씁니다. */
-  --color-panel: #175a39;
+  --color-ok: #3a6f2c;
+  --color-ok-soft: #e1efd3;
+  --color-warn: #8f520c;
+  --color-warn-soft: #fbe8c6;
+  --color-danger: #b2312a;
+  --color-danger-soft: #fbe2dc;
+
+  /* 강조 영역: 다크 모드에서도 같은 짙은 풀색을 씁니다. */
+  --color-panel: #2f662a;
   --color-on-panel: #ffffff;
 
   /* 귀표(개체번호 표찰) */
   --color-tag: #ffd23f;
   --color-tag-text: #3a2c00;
 
+  /* 하늘·구름·언덕 (배경 그림) */
+  --color-sky-top: #7cc6f2;
+  --color-sky-bottom: #d4effc;
+  --color-cloud: #ffffff;
+  --color-hill-far: #9cc77a;
+  --color-hill-near: #77ad57;
+  --color-sun: #ffd45c;
+
   --radius: 14px;
   --radius-small: 9px;
-  --shadow-float: 0 10px 30px rgb(15 40 26 / 0.18);
+  --shadow-card: 0 2px 0 rgb(138 90 46 / 0.12);
+  --shadow-float: 0 10px 30px rgb(60 40 15 / 0.2);
 
   font-family: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI',
     'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -40,26 +59,42 @@
   background: var(--color-bg);
 }
 
+/* 다크 모드: 달이 뜬 농장의 밤 */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #0f1612;
-    --color-surface: #18211c;
-    --color-text: #e7efe9;
-    --color-muted: #9cafa3;
-    --color-border: #2c3a32;
-    --color-primary: #6cc596;
-    --color-primary-hover: #85d4aa;
-    --color-on-primary: #0b2013;
-    --color-primary-soft: #1f3a2b;
+    --color-bg: #16130e;
+    --color-surface: #211c15;
+    --color-text: #f3ead8;
+    --color-muted: #b8a88c;
+    --color-border: #3b3224;
 
-    --color-ok: #7fd3a4;
-    --color-ok-soft: #1b3828;
-    --color-warn: #f0b866;
-    --color-warn-soft: #3d2c12;
-    --color-danger: #ff9a96;
-    --color-danger-soft: #43201f;
+    --color-primary: #93cf73;
+    --color-primary-hover: #a8dc8b;
+    --color-on-primary: #15230d;
+    --color-primary-soft: #26361b;
 
-    --shadow-float: 0 10px 30px rgb(0 0 0 / 0.5);
+    --color-wood: #c08a55;
+    --color-wood-dark: #3e2a17;
+    --color-wood-soft: #33281b;
+    --color-on-wood: #fbeed6;
+    --color-signboard: #5a3b1e;
+
+    --color-ok: #9fd685;
+    --color-ok-soft: #233620;
+    --color-warn: #f0bd6a;
+    --color-warn-soft: #3d2d13;
+    --color-danger: #ff9f92;
+    --color-danger-soft: #45221c;
+
+    --color-sky-top: #0a1530;
+    --color-sky-bottom: #24395f;
+    --color-cloud: #5d6f93;
+    --color-hill-far: #233a26;
+    --color-hill-near: #1a2e1c;
+    --color-sun: #f4ecc8;
+
+    --shadow-card: 0 2px 0 rgb(0 0 0 / 0.35);
+    --shadow-float: 0 10px 30px rgb(0 0 0 / 0.55);
   }
 }
 
@@ -83,12 +118,17 @@ body {
 }
 
 /* ── 헤더·내비게이션 ───────────────────── */
+/* 나무 간판 느낌: 갈색 판자 + 옅은 나뭇결 */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-bottom: 4px solid var(--color-wood-dark);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 2px, transparent 2px 11px),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-signboard) 90%, white), var(--color-signboard));
+  color: var(--color-on-wood);
+  box-shadow: 0 3px 10px rgb(60 40 15 / 0.18);
 }
 
 .app-header-inner {
@@ -127,9 +167,10 @@ body {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-small);
-  background: var(--color-primary-soft);
-  font-size: 1.25rem;
+  border: 2px solid var(--color-wood-dark);
+  border-radius: 50%;
+  background: var(--color-on-wood);
+  font-size: 1.2rem;
 }
 
 .nav {
@@ -140,19 +181,20 @@ body {
 .nav-link {
   padding: 7px 14px;
   border-radius: 999px;
-  color: var(--color-muted);
-  font-weight: 500;
+  color: color-mix(in srgb, var(--color-on-wood) 82%, transparent);
+  font-weight: 600;
   text-decoration: none;
 }
 
 .nav-link:hover {
-  color: var(--color-text);
+  color: var(--color-on-wood);
+  background: rgb(255 255 255 / 0.1);
 }
 
 .nav-link.active {
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  font-weight: 700;
+  color: var(--color-signboard);
+  background: var(--color-on-wood);
+  font-weight: 800;
 }
 
 .user-menu {
@@ -167,9 +209,20 @@ body {
 .user-name {
   max-width: 160px;
   overflow: hidden;
-  color: var(--color-muted);
+  color: color-mix(in srgb, var(--color-on-wood) 85%, transparent);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.app-header .btn {
+  border-color: color-mix(in srgb, var(--color-on-wood) 45%, transparent);
+  background: transparent;
+  color: var(--color-on-wood);
+}
+
+.app-header .btn:hover {
+  border-color: var(--color-on-wood);
+  background: rgb(255 255 255 / 0.1);
 }
 
 /* ── 공통 ───────────────────────────── */
@@ -208,7 +261,7 @@ a {
 .btn {
   display: inline-block;
   padding: 9px 16px;
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--color-wood) 35%, var(--color-border));
   border-radius: var(--radius-small);
   background: var(--color-surface);
   color: var(--color-text);
@@ -221,7 +274,8 @@ a {
 }
 
 .btn:hover {
-  border-color: var(--color-muted);
+  border-color: var(--color-wood);
+  background: var(--color-wood-soft);
 }
 
 .btn:disabled {
@@ -261,6 +315,7 @@ a {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .card h3 {
