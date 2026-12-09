@@ -16,6 +16,7 @@ describe('resolveDeployConfig', () => {
     expect(errors).toEqual([]);
     expect(config).toEqual({
       server: '10.0.0.5',
+      port: 22,
       login: 'ubuntu',
       key: '/home/me/.ssh/cloud.pem',
       dir: '/var/www/cp-project',
@@ -30,6 +31,15 @@ describe('resolveDeployConfig', () => {
   it('서버 칸에 http:// 나 포트를 넣으면 오류', () => {
     const { errors } = resolveDeployConfig({ LAB_SERVER: 'http://10.0.0.5:80', LAB_KEY: 'k.pem' }, HOME);
     expect(errors[0]).toContain('IP나 도메인만');
+  });
+
+  it('LAB_PORT를 숫자로 읽고, 범위를 벗어나거나 숫자가 아니면 오류', () => {
+    const base = { LAB_SERVER: '1.2.3.4', LAB_KEY: 'k.pem' };
+    expect(resolveDeployConfig({ ...base, LAB_PORT: ' 19123 ' }, HOME).config.port).toBe(19123);
+    for (const port of ['0', '65536', 'abc', '22.5', '-1']) {
+      const { errors } = resolveDeployConfig({ ...base, LAB_PORT: port }, HOME);
+      expect(errors, port).toContain('LAB_PORT(SSH 포트)는 1~65535 사이 숫자여야 합니다.');
+    }
   });
 
   it('업로드 폴더는 /var/www/폴더이름만 허용 (다른 경로 덮어쓰기 방지)', () => {
@@ -50,5 +60,14 @@ describe('buildDeployPlan', () => {
     expect(upload.args.slice(-3)).toEqual(['-r', 'dist/.', 'ubuntu@1.2.3.4:/var/www/cp-project/']);
     expect(chmod.command).toBe('ssh');
     expect(chmod.args.at(-1)).toBe('chmod -R u=rwX,go=rX /var/www/cp-project');
+  });
+
+  it('포트를 scp는 -P, ssh는 -p로 넘김', () => {
+    const { config } = resolveDeployConfig({ LAB_SERVER: '1.2.3.4', LAB_PORT: '19123', LAB_KEY: '/k.pem' }, HOME);
+    const [upload, chmod] = buildDeployPlan(config);
+    expect(upload.args).toEqual(expect.arrayContaining(['-P', '19123']));
+    expect(upload.args).not.toContain('-p');
+    expect(chmod.args).toEqual(expect.arrayContaining(['-p', '19123']));
+    expect(chmod.args).not.toContain('-P');
   });
 });

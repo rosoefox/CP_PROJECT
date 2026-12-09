@@ -46,14 +46,11 @@ npm run test:rules   # Security Rules 테스트 (Java 21 이상 필요)
 내 컴퓨터에서 빌드한 정적 파일(`dist/`)을 Ubuntu 서버에 올리고 Nginx가 제공합니다. 서버에는 Node·Firebase SDK가 필요 없습니다. 로그인과 데이터 요청은 브라우저가 Firebase로 직접 보냅니다.
 
 ### 1. 서버 준비 (처음 한 번)
-SSH로 서버에 접속한 뒤 실행합니다.
+SSH로 서버에 접속한 뒤 실행합니다. JCloud는 포트 포워딩을 쓰므로 `ssh -i 키.pem -p <SSH 포트> ubuntu@<학교 IP>` 형태로 접속합니다.
 ```bash
 sudo apt update
-sudo apt install -y nginx ufw
+sudo apt install -y nginx
 sudo systemctl enable --now nginx
-sudo ufw allow OpenSSH
-sudo ufw allow 'Nginx Full'
-sudo ufw enable
 sudo install -d -o "$(id -un)" -g www-data -m 755 /var/www/cp-project
 ```
 
@@ -67,8 +64,9 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ### 2. 배포 설정 (내 컴퓨터, 처음 한 번)
 ```bash
-cp .env.deploy.example .env.deploy   # 서버 IP·사용자·SSH 키 경로 입력
+cp .env.deploy.example .env.deploy   # 서버 IP·SSH 포트·사용자·SSH 키 경로 입력
 ```
+JCloud에서는 `LAB_SERVER`에 학교 IP, `LAB_PORT`에 SSH 포트 포워딩 번호를 적습니다. 일반 서버라면 `LAB_PORT=22`입니다.
 `.env.deploy`는 저장소에 올라가지 않습니다.
 
 ### 3. 배포 (수정할 때마다)
@@ -79,7 +77,7 @@ npm run deploy                # 설정 점검 → 테스트 → 빌드 → 업�
 설정값이 빠졌거나 테스트가 실패하면 업로드하지 않고 멈춥니다.
 
 ### 4. Firebase 승인 도메인 (처음 한 번)
-Firebase 콘솔 → Authentication → 설정 → **승인된 도메인**에 서버 IP(또는 도메인)를 추가합니다. 추가하지 않으면 배포한 주소에서 로그인할 때 `auth/unauthorized-domain` 오류가 납니다.
+Firebase 콘솔 → Authentication → 설정 → **승인된 도메인**에 서버 IP(또는 도메인)를 추가합니다. 포트 번호는 적지 않습니다. 추가하지 않으면 배포한 주소에서 로그인할 때 `auth/unauthorized-domain` 오류가 납니다.
 
 ## Firestore Security Rules
 접근 규칙은 [`firestore.rules`](firestore.rules)에서 관리합니다.

@@ -31,3 +31,14 @@ dist-ssr
 
 # Course materials (not part of source)
 *.pdf
+
+# Videos (GitHub 파일 크기 제한 100MB를 넘으므로 저장소에 올리지 않음)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
+
+# SSH 키 (서버 접속용, 절대 올리지 않음)
+*.pem
+*.ppk
