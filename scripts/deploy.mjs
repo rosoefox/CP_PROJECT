@@ -47,4 +47,4 @@ if (!existsSync('dist/index.html')) fail('dist/index.html이 없습니다. 빌�
 // 3. 업로드
 for (const step of buildDeployPlan(config)) run(step.label, step.command, step.args);
 
-console.log(dryRun ? '\n✓ 미리보기 완료 (업로드하지 않았습니다)' : `\n✓ 배포 완료: http://${config.server}/`);
+console.log(dryRun ? '\n✓ 미리보기 완료 (업로드하지 않았습니다)' : `\n✓ 배포 완료 (${config.server}:${config.dir})\n  웹 주소는 서버 80번 포트로 연결된 주소입니다. (JCloud는 HTTP 포트 포워딩 주소)`);
