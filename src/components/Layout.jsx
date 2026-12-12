@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { authService } from '../services/authService';
 import NotificationCenter from './NotificationCenter';
 import FarmBackdrop from './FarmBackdrop';
+import FarmFooter from './FarmFooter';
 
 const NAV_ITEMS = [
   { to: '/', label: '대시보드', end: true },
@@ -64,6 +65,8 @@ function Layout() {
       <main className="app-main">
         <Outlet />
       </main>
+      {/* 로그인 화면은 자체 농장 그림(FarmScene)이 있어 바닥은 로그인 후에만 보여 줍니다. */}
+      {user && <FarmFooter />}
       {user && <NotificationCenter />}
     </div>
   );
