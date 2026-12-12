@@ -24,6 +24,7 @@ export function toAnimal(snapshot) {
     ownerId: data.ownerId,
     tagNumber: data.tagNumber,
     name: data.name ?? '',
+    memo: data.memo ?? '',
     species: data.species,
     sex: data.sex,
     birthDate: data.birthDate,

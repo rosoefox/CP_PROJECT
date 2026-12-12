@@ -112,6 +112,7 @@ function AnimalDetailPage() {
             {species.label} · {animal.sex === 'F' ? '암' : '수'} · {animal.birthDate}생
             {species.normalTemp && ` · 정상 체온 ${species.normalTemp.min}~${species.normalTemp.max}℃`}
           </p>
+          {animal.memo && <p className="animal-memo">{animal.memo}</p>}
         </div>
         <div className="detail-status">
           <StatusBadge status={animal.status} />

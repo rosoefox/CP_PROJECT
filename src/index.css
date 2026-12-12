@@ -770,6 +770,17 @@ select:disabled {
   font-size: 0.85rem;
 }
 
+.form-grid .field-wide {
+  /* 출생일 옆 남은 칸을 모두 차지합니다. */
+  grid-column: 2 / -1;
+}
+
+.animal-memo {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .form-grid-full {
   grid-template-columns: 1fr;
   margin-top: 16px;
@@ -1282,6 +1293,10 @@ select:disabled {
 }
 
 @media (max-width: 520px) {
+  .form-grid .field-wide {
+    grid-column: 1 / -1;
+  }
+
   .app-header-inner {
     padding: 10px 16px;
   }
