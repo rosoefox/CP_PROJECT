@@ -1,8 +1,8 @@
 /* ── 디자인 토큰 ──────────────────────
    색은 모두 여기서 정의하고, 아래 규칙은 변수만 사용합니다.
-   다크 모드는 변수 값만 바꿉니다. */
+   다크 모드는 변수 값만 바꿉니다. (html[data-theme='dark'], src/lib/theme.js) */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* 바탕: 볏짚·흙 느낌의 따뜻한 크림색, 테두리는 연한 나무색 */
   --color-bg: #f5eedf;
@@ -63,47 +63,47 @@
   background: var(--color-bg);
 }
 
-/* 다크 모드: 달이 뜬 농장의 밤 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg: #16130e;
-    --color-surface: #211c15;
-    --color-text: #f3ead8;
-    --color-muted: #b8a88c;
-    --color-border: #3b3224;
+/* 다크 모드: 달이 뜬 농장의 밤 (헤더 ☀️/🌙 버튼 또는 시스템 설정 → html[data-theme="dark"]) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-    --color-primary: #93cf73;
-    --color-primary-hover: #a8dc8b;
-    --color-on-primary: #15230d;
-    --color-primary-soft: #26361b;
+  --color-bg: #16130e;
+  --color-surface: #211c15;
+  --color-text: #f3ead8;
+  --color-muted: #b8a88c;
+  --color-border: #3b3224;
 
-    --color-wood: #c08a55;
-    --color-wood-dark: #3e2a17;
-    --color-wood-soft: #33281b;
-    --color-on-wood: #fbeed6;
-    --color-signboard: #5a3b1e;
+  --color-primary: #93cf73;
+  --color-primary-hover: #a8dc8b;
+  --color-on-primary: #15230d;
+  --color-primary-soft: #26361b;
 
-    --color-ok: #9fd685;
-    --color-ok-soft: #233620;
-    --color-warn: #f0bd6a;
-    --color-warn-soft: #3d2d13;
-    --color-danger: #ff9f92;
-    --color-danger-soft: #45221c;
+  --color-wood: #c08a55;
+  --color-wood-dark: #3e2a17;
+  --color-wood-soft: #33281b;
+  --color-on-wood: #fbeed6;
+  --color-signboard: #5a3b1e;
 
-    --color-sky-top: #0a1530;
-    --color-sky-bottom: #24395f;
-    --color-cloud: #5d6f93;
-    --color-hill-far: #233a26;
-    --color-hill-near: #1a2e1c;
-    --color-sun: #f4ecc8;
-    --color-grass: #142416;
-    --color-grass-deep: #0e1a10;
-    --color-fence: #6b4a2b;
-    --color-meadow: #18190f;
+  --color-ok: #9fd685;
+  --color-ok-soft: #233620;
+  --color-warn: #f0bd6a;
+  --color-warn-soft: #3d2d13;
+  --color-danger: #ff9f92;
+  --color-danger-soft: #45221c;
 
-    --shadow-card: 0 2px 0 rgb(0 0 0 / 0.35);
-    --shadow-float: 0 10px 30px rgb(0 0 0 / 0.55);
-  }
+  --color-sky-top: #0a1530;
+  --color-sky-bottom: #24395f;
+  --color-cloud: #5d6f93;
+  --color-hill-far: #233a26;
+  --color-hill-near: #1a2e1c;
+  --color-sun: #f4ecc8;
+  --color-grass: #142416;
+  --color-grass-deep: #0e1a10;
+  --color-fence: #6b4a2b;
+  --color-meadow: #18190f;
+
+  --shadow-card: 0 2px 0 rgb(0 0 0 / 0.35);
+  --shadow-float: 0 10px 30px rgb(0 0 0 / 0.55);
 }
 
 *,
@@ -203,6 +203,37 @@ body {
   color: var(--color-signboard);
   background: var(--color-on-wood);
   font-weight: 800;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.15s;
+}
+
+.theme-toggle:hover {
+  background: rgb(255 255 255 / 0.24);
+  transform: rotate(-12deg);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-on-wood);
+  outline-offset: 2px;
+}
+
+/* 로그인 전에는 메뉴가 없어 버튼을 오른쪽 끝으로 */
+.theme-toggle-solo {
+  margin-left: auto;
 }
 
 .user-menu {
@@ -362,23 +393,22 @@ body {
   background: linear-gradient(180deg, var(--color-hill-near), var(--color-bg));
 }
 
-@media (prefers-color-scheme: dark) {
-  .sky-stars {
-    opacity: 0.85;
-  }
+/* 다크 모드 */
+:root[data-theme='dark'] .sky-stars {
+  opacity: 0.85;
+}
 
-  /* 달: 해와 같은 자리에서 그림자를 겹쳐 초승달 모양으로 */
-  .sky-sun {
-    width: 52px;
-    height: 52px;
-    background: transparent;
-    box-shadow: inset -14px 6px 0 0 var(--color-sun),
-      0 0 40px 6px color-mix(in srgb, var(--color-sun) 18%, transparent);
-  }
+/* 달: 해와 같은 자리에서 그림자를 겹쳐 초승달 모양으로 */
+:root[data-theme='dark'] .sky-sun {
+  width: 52px;
+  height: 52px;
+  background: transparent;
+  box-shadow: inset -14px 6px 0 0 var(--color-sun),
+    0 0 40px 6px color-mix(in srgb, var(--color-sun) 18%, transparent);
+}
 
-  .cloud {
-    opacity: 0.35;
-  }
+:root[data-theme='dark'] .cloud {
+  opacity: 0.35;
 }
 
 /* ── 공통 ───────────────────────────── */
@@ -887,23 +917,22 @@ select:disabled {
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* 밤 풀밭의 반딧불이 */
-  .firefly {
-    position: absolute;
-    display: block;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #f7f08a;
-    box-shadow: 0 0 8px 3px rgb(247 240 138 / 0.55);
-    animation: firefly 4s ease-in-out infinite;
-  }
-
-  .firefly-1 { left: 22%; bottom: 104px; }
-  .firefly-2 { left: 51%; bottom: 120px; animation-delay: -1.4s; }
-  .firefly-3 { left: 76%; bottom: 30px; animation-delay: -2.7s; }
+/* 다크 모드 */
+/* 밤 풀밭의 반딧불이 */
+:root[data-theme='dark'] .firefly {
+  position: absolute;
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f7f08a;
+  box-shadow: 0 0 8px 3px rgb(247 240 138 / 0.55);
+  animation: firefly 4s ease-in-out infinite;
 }
+
+:root[data-theme='dark'] .firefly-1 { left: 22%; bottom: 104px; }
+:root[data-theme='dark'] .firefly-2 { left: 51%; bottom: 120px; animation-delay: -1.4s; }
+:root[data-theme='dark'] .firefly-3 { left: 76%; bottom: 30px; animation-delay: -2.7s; }
 
 @keyframes firefly {
   0%, 100% { opacity: 0.15; transform: translate(0, 0); }
@@ -1270,27 +1299,26 @@ select:disabled {
   filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.25));
 }
 
-@media (prefers-color-scheme: dark) {
-  .barn-wall {
-    fill: #7a2e20;
-  }
+/* 다크 모드 */
+:root[data-theme='dark'] .barn-wall {
+  fill: #7a2e20;
+}
 
-  .barn-roof {
-    fill: #4d1c13;
-  }
+:root[data-theme='dark'] .barn-roof {
+  fill: #4d1c13;
+}
 
-  .barn-door {
-    fill: #5e2117;
-  }
+:root[data-theme='dark'] .barn-door {
+  fill: #5e2117;
+}
 
-  .barn-trim,
-  .barn-trim-fill {
-    stroke: #d9cbb3;
-  }
+:root[data-theme='dark'] .barn-trim,
+:root[data-theme='dark'] .barn-trim-fill {
+  stroke: #d9cbb3;
+}
 
-  .barn-trim-fill {
-    fill: #f3d27a; /* 밤에는 창문에 불이 켜집니다 */
-  }
+:root[data-theme='dark'] .barn-trim-fill {
+  fill: #f3d27a; /* 밤에는 창문에 불이 켜집니다 */
 }
 
 .auth-card {
