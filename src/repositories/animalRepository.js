@@ -44,6 +44,7 @@ const firestoreAnimalRepository = {
       const ref = await addDoc(animalsRef, {
         tagNumber: data.tagNumber,
         name: data.name ?? '',
+        memo: data.memo ?? '',
         species: data.species,
         sex: data.sex,
         birthDate: data.birthDate,

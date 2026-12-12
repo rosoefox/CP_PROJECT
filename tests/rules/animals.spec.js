@@ -127,6 +127,14 @@ describe('Security Rules: animals', () => {
       await assertFails(updateDoc(ref, { name: '가'.repeat(31) }));
     });
 
+    it('설명은 200자까지 저장할 수 있고, 넘으면 거절한다', async () => {
+      const ref = doc(as(env, ALICE), 'animals', 'alice-cow');
+      await assertSucceeds(updateDoc(ref, { memo: '왼쪽 뒷다리 흰 반점' }));
+      await assertSucceeds(updateDoc(ref, { memo: '가'.repeat(200) }));
+      await assertFails(updateDoc(ref, { memo: '가'.repeat(201) }));
+      await assertFails(updateDoc(ref, { memo: 123 }));
+    });
+
     it('다른 사용자는 정보를 수정할 수 없다', async () => {
       await assertFails(updateDoc(doc(as(env, BOB), 'animals', 'alice-cow'), { name: '내 소' }));
     });

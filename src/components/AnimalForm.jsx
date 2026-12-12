@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { SPECIES_OPTIONS } from '../domain/species';
-import { todayString, validateAnimal, validateAnimalEdit } from '../domain/animalValidation';
+import { MEMO_MAX, todayString, validateAnimal, validateAnimalEdit } from '../domain/animalValidation';
 import Field from './Field';
 
-const EMPTY = { tagNumber: '', name: '', species: '', sex: '', birthDate: '' };
+const EMPTY = { tagNumber: '', name: '', species: '', sex: '', birthDate: '', memo: '' };
 
 const toFormValues = (animal) => ({
   tagNumber: animal.tagNumber,
@@ -11,6 +11,7 @@ const toFormValues = (animal) => ({
   species: animal.species,
   sex: animal.sex,
   birthDate: animal.birthDate,
+  memo: animal.memo ?? '',
 });
 
 /**
@@ -42,7 +43,7 @@ function AnimalForm({ animal, existingTags = [], firstRecordDate, onSubmit, onCa
     setSaving(true);
     setSubmitError('');
     try {
-      await onSubmit({ ...values, tagNumber: values.tagNumber.trim(), name: values.name.trim() });
+      await onSubmit({ ...values, tagNumber: values.tagNumber.trim(), name: values.name.trim(), memo: values.memo.trim() });
       if (!isEdit) setValues(EMPTY);
     } catch (error) {
       setSubmitError(error.message);
@@ -91,6 +92,15 @@ function AnimalForm({ animal, existingTags = [], firstRecordDate, onSubmit, onCa
             value={values.birthDate}
             max={firstRecordDate && firstRecordDate < todayString() ? firstRecordDate : todayString()}
             onChange={handleChange}
+          />
+        </Field>
+        <Field label="설명" error={errors.memo} className="field-wide">
+          <input
+            name="memo"
+            value={values.memo}
+            onChange={handleChange}
+            maxLength={MEMO_MAX}
+            placeholder="선택 입력 · 예: 왼쪽 뒷다리 흰 반점, 온순함"
           />
         </Field>
       </div>

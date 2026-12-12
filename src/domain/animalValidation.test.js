@@ -52,6 +52,20 @@ describe('validateAnimalEdit', () => {
   });
 });
 
+describe('설명(memo)', () => {
+  it('비어 있어도 되고, 200자를 넘으면 오류', () => {
+    expect(validateAnimal({ ...valid, memo: '' }, { today: '2026-12-12' })).toEqual({});
+    expect(validateAnimal({ ...valid, memo: 'x'.repeat(201) }, { today: '2026-12-12' })).toHaveProperty('memo');
+    expect(validateAnimalEdit({ species: 'cattle', sex: 'F', birthDate: '2025-03-01', memo: 'x'.repeat(201) }, { today: '2026-12-12' })).toHaveProperty('memo');
+  });
+
+  it('바뀐 설명만 앞뒤 공백을 지워 골라냄 (기존 문서에 설명이 없어도 됨)', () => {
+    const animal = { species: 'cattle', sex: 'F', birthDate: '2025-03-01', name: '누렁이' };
+    expect(changedAnimalFields(animal, { ...animal, memo: '  온순함 ' })).toEqual({ memo: '온순함' });
+    expect(changedAnimalFields(animal, { ...animal, memo: '   ' })).toEqual({});
+  });
+});
+
 describe('changedAnimalFields', () => {
   const animal = { tagNumber: 'KR-0001', species: 'cattle', sex: 'F', birthDate: '2025-03-01', name: '누렁이' };
 
