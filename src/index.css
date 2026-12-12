@@ -46,6 +46,10 @@
   --color-hill-far: #9cc77a;
   --color-hill-near: #77ad57;
   --color-sun: #ffd45c;
+  --color-grass: #6fa64f;
+  --color-grass-deep: #4f8a37;
+  --color-fence: #a87444;
+  --color-meadow: #e3e6c4; /* 바탕색과 풀색 사이, 먼 들판 */
 
   --radius: 14px;
   --radius-small: 9px;
@@ -92,6 +96,10 @@
     --color-hill-far: #233a26;
     --color-hill-near: #1a2e1c;
     --color-sun: #f4ecc8;
+    --color-grass: #142416;
+    --color-grass-deep: #0e1a10;
+    --color-fence: #6b4a2b;
+    --color-meadow: #18190f;
 
     --shadow-card: 0 2px 0 rgb(0 0 0 / 0.35);
     --shadow-float: 0 10px 30px rgb(0 0 0 / 0.55);
@@ -144,7 +152,7 @@ body {
 .app-main {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 32px 20px 64px;
+  padding: 32px 20px 40px;
 }
 
 .app-error {
@@ -229,6 +237,15 @@ body {
 .app {
   position: relative;
   isolation: isolate;
+  /* 내용이 짧아도 농장 바닥(푸터)이 화면 맨 아래에 붙도록 */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app > .app-main {
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 .app-main,
@@ -240,7 +257,7 @@ body {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: 380px;
+  height: 440px;
   overflow: hidden;
   background: linear-gradient(180deg, var(--color-sky-top) 0%, var(--color-sky-bottom) 62%);
   pointer-events: none;
@@ -249,7 +266,7 @@ body {
 /* 해는 내용 영역(1040px) 바깥 오른쪽 여백에 둡니다. 여백이 없는 좁은 화면에서는 숨깁니다. */
 .sky-sun {
   position: absolute;
-  top: 96px;
+  top: 124px;
   right: max(28px, calc(50% - 520px - 110px));
   width: 64px;
   height: 64px;
@@ -284,13 +301,13 @@ body {
 }
 
 .cloud-1 {
-  top: 84px;
+  top: 120px;
   left: 6%;
   width: 150px;
 }
 
 .cloud-2 {
-  top: 150px;
+  top: 174px;
   left: 42%;
   width: 104px;
   opacity: 0.75;
@@ -299,7 +316,7 @@ body {
 }
 
 .cloud-3 {
-  top: 72px;
+  top: 108px;
   left: 70%;
   width: 126px;
   opacity: 0.85;
@@ -773,6 +790,142 @@ select:disabled {
 .form-grid-full {
   grid-template-columns: 1fr;
   margin-top: 16px;
+}
+
+/* ── 농장 바닥 (푸터) ─────────────────── */
+.farm-footer {
+  position: relative;
+  margin-top: 8px;
+  color: var(--color-on-panel);
+}
+
+/* 내용과 울타리 사이 빈 공간: 아래로 갈수록 연한 풀빛으로 물들어 먼 들판처럼 보이게 */
+.farm-footer::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  z-index: -1;
+  height: 260px;
+  background: linear-gradient(180deg, transparent, var(--color-meadow));
+  pointer-events: none;
+}
+
+.farm-ground {
+  position: relative;
+  height: 170px;
+  overflow: hidden;
+  /* 바탕색에서 풀밭으로 자연스럽게 이어지도록 (위 44px만 들판색, 나머지는 풀밭) */
+  background: linear-gradient(180deg, var(--color-meadow) 0 44px, var(--color-grass) 44px);
+}
+
+.ground-grass {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  width: 100%;
+  height: 40px;
+}
+
+.grass-back {
+  fill: var(--color-hill-far);
+}
+
+.grass-front {
+  fill: var(--color-grass);
+}
+
+/* 나무 울타리: 기둥(세로) + 가로대 두 줄 */
+.ground-fence {
+  position: absolute;
+  right: 0;
+  bottom: 70px;
+  left: 0;
+  height: 44px;
+  background:
+    linear-gradient(var(--color-fence), var(--color-fence)) 0 12px / 100% 5px no-repeat,
+    linear-gradient(var(--color-fence), var(--color-fence)) 0 28px / 100% 5px no-repeat,
+    repeating-linear-gradient(90deg, var(--color-fence) 0 8px, transparent 8px 90px);
+  opacity: 0.9;
+}
+
+.ground-animal {
+  position: absolute;
+  z-index: 1;
+  bottom: 48px;
+  font-size: 2.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 0 rgb(0 0 0 / 0.15));
+  animation: graze 3.6s ease-in-out infinite;
+}
+
+.walker-1 { left: 12%; }
+.walker-2 { left: 34%; font-size: 2.1rem; animation-delay: -1.2s; }
+.walker-3 { left: 63%; font-size: 1.9rem; animation-delay: -2.1s; }
+.walker-4 { left: 84%; font-size: 2.1rem; animation-delay: -0.6s; }
+
+/* 풀 뜯는 듯 살짝 고개를 숙였다 드는 움직임 */
+@keyframes graze {
+  0%, 70%, 100% { transform: rotate(0deg) translateY(0); }
+  80% { transform: rotate(-6deg) translateY(2px); }
+  90% { transform: rotate(-3deg) translateY(1px); }
+}
+
+.firefly {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* 밤 풀밭의 반딧불이 */
+  .firefly {
+    position: absolute;
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f7f08a;
+    box-shadow: 0 0 8px 3px rgb(247 240 138 / 0.55);
+    animation: firefly 4s ease-in-out infinite;
+  }
+
+  .firefly-1 { left: 22%; bottom: 104px; }
+  .firefly-2 { left: 51%; bottom: 120px; animation-delay: -1.4s; }
+  .firefly-3 { left: 76%; bottom: 30px; animation-delay: -2.7s; }
+}
+
+@keyframes firefly {
+  0%, 100% { opacity: 0.15; transform: translate(0, 0); }
+  50% { opacity: 1; transform: translate(6px, -8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ground-animal,
+  .firefly {
+    animation: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .farm-ground {
+    height: 140px;
+  }
+
+  .ground-fence {
+    bottom: 52px;
+  }
+
+  .ground-animal {
+    bottom: 34px;
+  }
+
+  .ground-animal {
+    font-size: 1.8rem;
+  }
+
+  .walker-4 {
+    display: none;
+  }
 }
 
 /* ── 표 ─────────────────────────────── */
