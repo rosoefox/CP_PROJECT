@@ -5,6 +5,7 @@ import { authService } from '../services/authService';
 import NotificationCenter from './NotificationCenter';
 import FarmBackdrop from './FarmBackdrop';
 import FarmFooter from './FarmFooter';
+import ThemeToggle from './ThemeToggle';
 
 const NAV_ITEMS = [
   { to: '/', label: '대시보드', end: true },
@@ -50,6 +51,7 @@ function Layout() {
                 ))}
               </nav>
               <div className="user-menu">
+                <ThemeToggle />
                 <span className="user-name" title={user.email}>
                   {user.displayName || user.email}
                 </span>
@@ -59,6 +61,7 @@ function Layout() {
               </div>
             </>
           )}
+          {!user && <ThemeToggle className="theme-toggle-solo" />}
         </div>
       </header>
       {logoutError && <p className="alert alert-danger app-error">{logoutError}</p>}
